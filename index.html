@@ -122,7 +122,7 @@ form.checkout input,form.checkout select{border:2px solid var(--line);background
 .thanks{text-align:center;padding:30px 6px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .thanks .big{font-size:3.4rem}
 .thanks h3{font-family:var(--display);font-size:1.6rem;margin:0;color:var(--navy)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:30;box-shadow:var(--shadow)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:800;z-index:30;box-shadow:var(--shadow)}
 
 @media (max-width:640px){
   .hero .wrap{grid-template-columns:1fr;text-align:center;padding-block:26px}
@@ -130,9 +130,28 @@ form.checkout input,form.checkout select{border:2px solid var(--line);background
   .hero img{grid-row:1;width:150px;margin:0 auto}
   .brand small{display:none}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .pic{font-size:2.8rem}
   .search{max-width:none}
+  .card{padding:10px;gap:8px;border-radius:16px}
+  .pic .tag{display:none}
+  .pic svg.ill{width:62%}
+  .card h3{font-size:.98rem;line-height:1.25}
+  .price{font-size:1.3rem}
+  .add{padding:9px 6px;font-size:.92rem}
+  .add .long{display:none}
+  .cat h2{flex-wrap:wrap;font-size:1.5rem;gap:2px 10px}
+  .chip{padding:6px 13px;font-size:.92rem}
+  .insta .qr{width:160px;height:160px}
+  footer .wrap{flex-direction:column;text-align:center}
 }
+@media (max-width:420px){
+  .cart-btn .lbl{display:none}
+  .cart-btn{padding:9px 13px}
+  .brand b{font-size:1.4rem}
+  .brand img{width:38px;height:38px}
+  .hero h1{font-size:1.9rem}
+  .hero p{font-size:1rem}
+}
+@media (min-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -144,7 +163,7 @@ form.checkout input,form.checkout select{border:2px solid var(--line);background
     </a>
     <button class="cart-btn" id="openCart" aria-label="Abrir carrinho">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L22 7H6"/></svg>
-      <span>Carrinho</span><span class="badge" id="count">0</span>
+      <span class="lbl">Carrinho</span><span class="badge" id="count">0</span>
     </button>
   </div>
 </div>
@@ -232,6 +251,7 @@ const ICONS={
 };
 const art=(p,cls)=>p.foto?`<img src="${p.foto}" alt="${p.name}" class="${cls}" loading="lazy">`:`<svg class="${cls}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[p.icon]||""}</svg>`;
 const PRODUCTS=[];CATS.forEach(c=>c.items.forEach(([n,p,ic,f],i)=>PRODUCTS.push({id:c.id+i,name:n,price:p,icon:ic,foto:f,cat:c.id,catName:c.name})));
+const ADD_LABEL=`Adicionar<span class="long"> ao carrinho</span>`;
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const $=id=>document.getElementById(id);
 let filter="todos",query="",cart={},step="cart";
@@ -249,7 +269,7 @@ function renderList(){
     const ps=PRODUCTS.filter(p=>p.cat===c.id&&p.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").includes(q));
     if(!ps.length)return;
     html+=`<section class="cat"><h2>${c.name}<small>${ps.length} ${ps.length>1?"produtos":"produto"}</small></h2><div class="grid">`+
-    ps.map(p=>`<article class="card"><div class="pic"><span class="tag">${p.catName}</span>${art(p,"ill")}</div><h3>${p.name}</h3><div class="price">${brl(p.price)}</div><button class="add" data-add="${p.id}">Adicionar ao carrinho</button></article>`).join("")+`</div></section>`;
+    ps.map(p=>`<article class="card"><div class="pic"><span class="tag">${p.catName}</span>${art(p,"ill")}</div><h3>${p.name}</h3><div class="price">${brl(p.price)}</div><button class="add" data-add="${p.id}" aria-label="Adicionar ${p.name} ao carrinho">${ADD_LABEL}</button></article>`).join("")+`</div></section>`;
   });
   $("list").innerHTML=html||`<p class="empty">Nenhum produto encontrado para "${query.replace(/</g,"&lt;")}".</p>`;
 }
@@ -281,14 +301,14 @@ function renderCart(){
     <button class="cta" data-step="checkout" ${entries.length?"":"disabled"}>Finalizar compra</button>
     ${entries.length?`<button class="ghost" data-clear>Esvaziar carrinho</button>`:""}</div>`;
 }
-function openCart(o){$("drawer").hidden=!o;$("shade").hidden=!o;if(o){if(step==="done")step="cart";renderCart()}}
+function openCart(o){$("toast").hidden=true;$("drawer").hidden=!o;$("shade").hidden=!o;if(o){if(step==="done")step="cart";renderCart()}}
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800)}
 
 document.addEventListener("click",e=>{
   const t=e.target.closest("button,[data-f]");if(!t)return;
   if(t.dataset.f){filter=t.dataset.f;renderChips();renderList()}
   else if(t.dataset.add){const id=t.dataset.add;cart[id]=(cart[id]||0)+1;save();renderCart();
-    t.textContent="Adicionado ✓";t.classList.add("done");setTimeout(()=>{t.textContent="Adicionar ao carrinho";t.classList.remove("done")},1100);
+    t.textContent="Adicionado ✓";t.classList.add("done");setTimeout(()=>{t.innerHTML=ADD_LABEL;t.classList.remove("done")},1100);
     toast(PRODUCTS.find(p=>p.id===id).name+" foi para o carrinho")}
   else if(t.dataset.inc){cart[t.dataset.inc]++;save();renderCart()}
   else if(t.dataset.dec){const id=t.dataset.dec;cart[id]--;if(cart[id]<=0)delete cart[id];save();renderCart()}
