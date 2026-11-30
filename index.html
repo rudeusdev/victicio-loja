@@ -1,3 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1f6b">
 <title>Victício Loja Virtual</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +33,8 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+img{max-width:100%}
+body{margin:0;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
@@ -155,6 +162,8 @@ form.checkout input,form.checkout select{border:2px solid var(--line);background
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+</head>
+<body>
 <div class="bar">
   <div class="wrap">
     <a class="brand" href="#inicio">
@@ -330,3 +339,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")openCart(false)});
 $("q").addEventListener("input",e=>{query=e.target.value;renderList()});
 renderChips();renderList();renderCart();
 </script>
+
+</body>
+</html>
